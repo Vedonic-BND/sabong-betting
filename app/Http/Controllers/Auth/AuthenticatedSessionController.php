@@ -30,21 +30,18 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
-        // ROLE BASED REDIRECT
-        if ($user->role === 'owner') {
-            return redirect()->route('owner.dashboard');
+        // ONLY OWNER CAN ACCESS WEB
+        if ($user->role !== 'owner') {
+
+            Auth::logout();
+
+            return redirect('/login')->withErrors([
+                'username' => 'Access restricted. Owner only.'
+            ]);
         }
 
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-
-        if ($user->role === 'teller') {
-            return redirect()->route('teller.dashboard');
-        }
-
-        // fallback
-        return redirect('/');
+        // OWNER REDIRECT
+        return redirect()->route('owner.dashboard');
     }
 
     /**
